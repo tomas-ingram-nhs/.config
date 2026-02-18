@@ -6,10 +6,11 @@
 # Variables:
 #
 
-set $mod Mod4
-set $term foot
-set $rofi_cmd rofi -terminal '$term'
-set $menu $rofi_cmd -show combi -combi-modes drun#run -modes combi
+    set $mod Mod4
+    set $term foot
+    set $rofi_cmd rofi -terminal '$term'
+    set $menu $rofi_cmd -show combi -combi-modes drun#run -modes combi
+
 
 ### Idle configuration
 #
@@ -27,10 +28,11 @@ set $menu $rofi_cmd -show combi -combi-modes drun#run -modes combi
 #
 # Input:
 #
+    # Set keyboard layout to GB
+    input type:keyboard {
+        xkb_layout gb
+    }
 
-input type:keyboard {
-    xkb_layout gb
-}
 
 #
 # Commands:
@@ -57,9 +59,13 @@ input type:keyboard {
     # Exit sway (logs you out of your Wayland session)
     bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 
+
 #
 # Workspaces:
 #
+    # Use tabbed layout by default
+    workspace_layout tabbed
+    
     # Switch to workspace
     bindsym $mod+1 workspace number 1
     bindsym $mod+2 workspace number 2
@@ -94,9 +100,9 @@ input type:keyboard {
     bindsym $mod+v splitv
 
     # Switch the current container between different layout styles
-    #bindsym $mod+s layout stacking
-    #bindsym $mod+w layout tabbed
-    #bindsym $mod+e layout toggle split
+    bindsym $mod+s layout stacking
+    bindsym $mod+w layout tabbed
+    bindsym $mod+e layout toggle split
 
     # Make the current focus fullscreen
     bindsym $mod+f fullscreen
@@ -105,19 +111,14 @@ input type:keyboard {
     bindsym $mod+Shift+space floating toggle
     
     # Use horizontal gaps to reserve the space at the sides for sticky windows
-    gaps horizontal 960
+    # 3840 x 2160 
+    gaps horizontal 940 
+    gaps vertical 10
 
     # Move and resize windows manually
-    bindsym $mod+Shift+a mark --replace "left"; floating enable; sticky enable; resize set 960 2100; move absolute position 0 50; 
-    bindsym $mod+Shift+s mark --replace "center"; floating enable; sticky enable; resize set 1910 2100; move absolute position 970 50; 
-    bindsym $mod+Shift+d mark --replace "right"; floating enable; sticky enable; resize set 960 2100; move absolute position 2880 50; 
-
-    # Focus left sticky window
-    bindsym $mod+a [con_mark="left"] focus
-    bindsym $mod+s [con_mark="center"] focus
-    bindsym $mod+d [con_mark="right"] focus
-
-
+    bindsym $mod+Shift+a mark --replace "left"; resize set 920 2110; move absolute position 10 40; 
+    bindsym $mod+Shift+d mark --replace "right"; resize set 920 2110; move absolute position 2910 40; 
+    
     # Move the focused window with the same, but add Shift
     bindsym $mod+Shift+Left move left
     bindsym $mod+Shift+Down move down
@@ -127,7 +128,7 @@ input type:keyboard {
 #
 # Focus:
 #
-    # Move your focus around
+    # Use arrows to move focus
     bindsym $mod+Left focus left
     bindsym $mod+Down focus down
     bindsym $mod+Up focus up
@@ -138,6 +139,11 @@ input type:keyboard {
 
     # Move focus to the parent container
     bindsym $mod+p focus parent
+
+    # Focus left sticky window
+    bindsym $mod+a [con_mark="left"] focus
+    bindsym $mod+d [con_mark="right"] focus
+
 
 #
 # Scratchpad:
@@ -169,7 +175,7 @@ mode "resize" {
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
-bindsym $mod+r mode "resize"
+bindsym $mod+Shift+r mode "resize"
 
 
 # Include configs from 3 locations:
