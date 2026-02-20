@@ -1,0 +1,11 @@
+* {
+    font-family: 'Noto Sans Mono', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', monospace;
+    font-size: 18px;
+}
+
+window#waybar {
+    background-color: #1e1e2e;
+    border-bottom: 1px solid #b4befe;
+    color: #cdd6f4;
+}
+
