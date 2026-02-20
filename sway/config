@@ -30,26 +30,28 @@ set $mod Mod4
 # Style:
 # credit: https://github.com/catppuccin/i3/
 #
+    font pango:MesloLGS Nerd Font Mono 14
     # Set colors
-    set $base #1e1e2e
-    set $lavender #b7bdf8
-    set $overlay #6e738d 
-    set $peach #f5a97f
-    set $text #cad3f5
-    set $rosewater #f4dbd6
-    set $red #f38ba8
-    set $crust #11111b
-    set $surface #585b70
-    set $mauve #cba6f7
-
-    # Apply colors
-    # target                 title     bg    text   indicator  border
-    client.focused           $lavender $base $text  $rosewater $lavender
-    client.focused_inactive  $overlay  $base $text  $rosewater $overlay
-    client.unfocused         $overlay  $base $text  $rosewater $overlay
-    client.urgent            $peach    $base $peach $overlay   $peach
-    client.placeholder       $overlay  $base $text  $overlay   $overlay
-    client.background        $base
+    set $bg         #282828
+    set $fg         #ebdbb2
+    set $red        #cc241d
+    set $green      #98971a
+    set $yellow     #d79921
+    set $orange     #d65d0e
+    set $blue       #458588
+    set $purple     #b16286
+    set $aqua       #689d68
+    set $gray       #a89984
+    set $darkgray   #1d2021
+    set $lightgray  #bdae93
+    # Apply colours
+    # class                 border      backgr.     text        indicator child_border
+    client.focused          $yellow     $lightgray  $bg         $purple   $yellow
+    client.focused_inactive $darkgray   $darkgray   $lightgray  $purple   $darkgray
+    client.unfocused        $darkgray   $darkgray   $lightgray  $purple   $darkgray
+    client.urgent           $red        $orange     $fg         $red      $red
+    client.placeholder      $bg         $bg         $fg         $bg       $bg
+    client.background       $bg
 
 #
 # Commands:
