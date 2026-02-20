@@ -1,29 +1,22 @@
+###
 # My Config for Sway
 #
-# Read `man 5 sway` for a complete reference.
+# Conventions:
+#     $mod            selection
+#     $mod+Shift      placement
+#     $mod+Ctrl       exection
+#     $mod+Shift+Ctrl manage
+#
+###
+
+set $mod Mod4
 
 #
-# Variables:
+# Outputs:
 #
-
-    set $mod Mod4
-    set $term foot
-    set $rofi_cmd rofi -terminal '$term'
-    set $menu $rofi_cmd -show combi -combi-modes drun#run -modes combi
-
-
-### Idle configuration
-#
-# Example configuration:
-#
-# exec swayidle -w \
-#          timeout 300 'swaylock -f -c 000000' \
-#          timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-#          before-sleep 'swaylock -f -c 000000'
-#
-# This will lock your screen after 300 seconds of inactivity, then turn off
-# your displays after another 300 seconds, and turn your screens back on when
-# resumed. It will also lock your screen before your computer goes to sleep.
+    output * bg /usr/share/backgrounds/default.jxl fill
+    output * mode --custom 3440x1440@30Hz
+    output * scale 1
 
 #
 # Input:
@@ -33,39 +26,50 @@
         xkb_layout gb
     }
 
+#
+# Style:
+# credit: https://github.com/catppuccin/i3/
+#
+    # Set colors
+    set $base #1e1e2e
+    set $lavender #b7bdf8
+    set $overlay #6e738d 
+    set $peach #f5a97f
+    set $text #cad3f5
+    set $rosewater #f4dbd6
+    set $red #f38ba8
+    set $crust #11111b
+    set $surface #585b70
+    set $mauve #cba6f7
+
+    # Apply colors
+    # target                 title     bg    text   indicator  border
+    client.focused           $lavender $base $text  $rosewater $lavender
+    client.focused_inactive  $overlay  $base $text  $rosewater $overlay
+    client.unfocused         $overlay  $base $text  $rosewater $overlay
+    client.urgent            $peach    $base $peach $overlay   $peach
+    client.placeholder       $overlay  $base $text  $overlay   $overlay
+    client.background        $base
 
 #
 # Commands:
 #
-    # Start a terminal
-    bindsym Ctrl+Alt+T exec $term
-
-    # Kill focused window
-    bindsym $mod+Shift+q kill
-
-    # Start your launcher
-    bindsym Mod4+r exec $menu
-
-    # Drag floating windows by holding down $mod and left mouse button.
-    # Resize them with right mouse button + $mod.
-    # Despite the name, also works for non-floating windows.
-    # Change normal to inverse to use left mouse button for resizing and right
-    # mouse button for dragging.
-    floating_modifier $mod normal
-
+    # Log out
+    bindsym $mod+Shift+Ctrl+e exec swaymsg exit
     # Reload the configuration file
-    bindsym $mod+Shift+c reload
-
-    # Exit sway (logs you out of your Wayland session)
-    bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
-
+    bindsym $mod+Shift+Ctrl+r reload
+    # Start a terminal
+    bindsym $mod+Ctrl+t exec foot
+    # Start the launcher
+    bindsym $mod+Ctrl+r exec rofi -terminal foot -show combi -combi-modes drun#run -modes combi
+    # Start a file manager
+    bindsym $mod+Ctrl+e exec thunar
+    # Start a web browser
+    bindsym $mod+Ctrl+w exec firefox
 
 #
 # Workspaces:
 #
-    # Use tabbed layout by default
-    workspace_layout tabbed
-    
     # Switch to workspace
     bindsym $mod+1 workspace number 1
     bindsym $mod+2 workspace number 2
@@ -89,37 +93,30 @@
     bindsym $mod+Shift+9 move container to workspace number 9
     bindsym $mod+Shift+0 move container to workspace number 10
 
-
 #
-# Layout:
+# Windows:
 #
-    # You can "split" the current object of your focus with
-    # $mod+b or $mod+v, for horizontal and vertical splits
-    # respectively.
-    bindsym $mod+b splith
-    bindsym $mod+v splitv
-
-    # Switch the current container between different layout styles
-    bindsym $mod+s layout stacking
-    bindsym $mod+w layout tabbed
-    bindsym $mod+e layout toggle split
-
-    # Make the current focus fullscreen
-    bindsym $mod+f fullscreen
-
-    # Toggle the current focus between tiling and floating mode
-    bindsym $mod+Shift+space floating toggle
-    
-    # Use horizontal gaps to reserve the space at the sides for sticky windows
-    # 3840 x 2160 
-    gaps horizontal 940 
+    # Use stacking windows
+    workspace_layout stacking
+    # Center docked windows
+    gaps horizontal 540
     gaps vertical 10
-
-    # Move and resize windows manually
-    bindsym $mod+Shift+a mark --replace "left"; resize set 920 2110; move absolute position 10 40; 
-    bindsym $mod+Shift+d mark --replace "right"; resize set 920 2110; move absolute position 2910 40; 
-    
-    # Move the focused window with the same, but add Shift
+    # Kill focused window
+    bindsym $mod+Shift+Escape kill
+    # Switch the current container between different layout styles
+    bindsym $mod+Shift+Space layout stacking
+    bindsym $mod+Shift+Return layout toggle split
+    # Split the current container either horizontally or vertically
+    bindsym $mod+Shift+w splith
+    bindsym $mod+Shift+e splitv
+    # Make the current container fullscreen
+    bindsym $mod+Shift+f fullscreen
+    # Toggle the current focus between tiling and floating mode
+    bindsym $mod+Shift+d floating toggle
+    # Move floating windows to sides
+    bindsym $mod+Shift+a resize set 520 1390; move absolute position 10 40; 
+    bindsym $mod+Shift+s resize set 520 1390; move absolute position 2910 40;
+    # Move tiled windows around container
     bindsym $mod+Shift+Left move left
     bindsym $mod+Shift+Down move down
     bindsym $mod+Shift+Up move up
@@ -133,49 +130,56 @@
     bindsym $mod+Down focus down
     bindsym $mod+Up focus up
     bindsym $mod+Right focus right
-    
     # Swap focus between the tiling area and the floating area
     bindsym $mod+space focus mode_toggle
-
     # Move focus to the parent container
     bindsym $mod+p focus parent
-
-    # Focus left sticky window
-    bindsym $mod+a [con_mark="left"] focus
-    bindsym $mod+d [con_mark="right"] focus
-
 
 #
 # Scratchpad:
 #
-    # Sway has a "scratchpad", which is a bag of holding for windows.
-    # You can send windows there and get them back later.
-
-    # Move the currently focused window to the scratchpad
-    bindsym $mod+Shift+minus move scratchpad
-
-    # Show the next scratchpad window or hide the focused scratchpad window.
-    # If there are multiple scratchpad windows, this command cycles through them.
-    bindsym $mod+minus scratchpad show
+#    # Sway has a "scratchpad", which is a bag of holding for windows.
+#    # You can send windows there and get them back later.
+#
+#    # Move the currently focused window to the scratchpad
+#    bindsym $mod+Shift+minus move scratchpad
+#
+#    # Show the next scratchpad window or hide the focused scratchpad window.
+#    # If there are multiple scratchpad windows, this command cycles through them.
+#    bindsym $mod+minus scratchpad show
 
 #
 # Resizing:
 #
-mode "resize" {
-    # left will shrink the containers width
-    # right will grow the containers width
-    # up will shrink the containers height
-    # down will grow the containers height
-    bindsym Left resize shrink width 10px
-    bindsym Down resize grow height 10px
-    bindsym Up resize shrink height 10px
-    bindsym Right resize grow width 10px
+#mode "resize" {
+#    # left will shrink the containers width
+#    # right will grow the containers width
+#    # up will shrink the containers height
+#    # down will grow the containers height
+#    bindsym Left resize shrink width 10px
+#    bindsym Down resize grow height 10px
+#    bindsym Up resize shrink height 10px
+#    bindsym Right resize grow width 10px
+#
+#    # Return to default mode
+#    bindsym Return mode "default"
+#    bindsym Escape mode "default"
+#}
+#bindsym $mod+z mode "resize"
 
-    # Return to default mode
-    bindsym Return mode "default"
-    bindsym Escape mode "default"
-}
-bindsym $mod+Shift+r mode "resize"
+
+### Idle configuration
+#
+# Example configuration:
+#
+# exec swayidle -w \
+#          timeout 300 'swaylock -f -c 000000' \
+#          timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+#          before-sleep 'swaylock -f -c 000000'
+#
+# This will lock your screen after 300 seconds of inactivity, then turn off
+# your displays after another 300 seconds, and turn your screens back on when
+# resumed. It will also lock your screen before your computer goes to sleep.
 
 
 # Include configs from 3 locations:
