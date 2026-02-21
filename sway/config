@@ -14,7 +14,9 @@ set $mod Mod4
 #
 # Outputs:
 #
-    output * bg /usr/share/backgrounds/default.jxl fill
+
+    output * bg ~/.config/sway/gruvbox.png fill
+    # output * bg /usr/share/backgrounds/default.jxl fill
     output * mode --custom 3440x1440@30Hz
     output * scale 1
 
@@ -52,6 +54,12 @@ set $mod Mod4
     client.urgent           $red        $orange     $fg         $red      $red
     client.placeholder      $bg         $bg         $fg         $bg       $bg
     client.background       $bg
+    # Gnome settings
+    set $gnome-schema org.gnome.desktop.interface
+    exec_always {
+        gsettings set $gnome-schema gtk-theme 'gruvbox-gtk'
+        gsettings set $gnome-schema color-scheme 'prefer-dark'
+   }
 
 #
 # Commands:
