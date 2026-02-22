@@ -14,7 +14,6 @@ set $mod Mod4
 #
 # Outputs:
 #
-
     output * bg ~/.config/sway/gruvbox.png fill
     # output * bg /usr/share/backgrounds/default.jxl fill
     output * mode --custom 3440x1440@30Hz
@@ -30,7 +29,6 @@ set $mod Mod4
 
 #
 # Style:
-# credit: https://github.com/catppuccin/i3/
 #
     font pango:MesloLGS Nerd Font Mono 14
     # Set colors
@@ -57,7 +55,8 @@ set $mod Mod4
     # Gnome settings
     set $gnome-schema org.gnome.desktop.interface
     exec_always {
-        gsettings set $gnome-schema gtk-theme 'gruvbox-gtk'
+        gsettings set $gnome-schema gtk-theme 'Gruvbox-Plus-Dark'
+        gsettings set $gnome-schema icon-theme 'Gruvbox-Plus-Dark'
         gsettings set $gnome-schema color-scheme 'prefer-dark'
    }
 
@@ -124,8 +123,8 @@ set $mod Mod4
     # Toggle the current focus between tiling and floating mode
     bindsym $mod+Shift+d floating toggle
     # Move floating windows to sides
-    bindsym $mod+Shift+a resize set 520 1390; move absolute position 10 40; 
-    bindsym $mod+Shift+s resize set 520 1390; move absolute position 2910 40;
+    bindsym $mod+Shift+a resize set 520 1380; move absolute position 10 50; 
+    bindsym $mod+Shift+s resize set 520 1380; move absolute position 2910 50;
     # Move tiled windows around container
     bindsym $mod+Shift+Left move left
     bindsym $mod+Shift+Down move down
