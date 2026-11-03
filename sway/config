@@ -14,10 +14,9 @@ set $mod Mod4
 #
 # Outputs:
 #
-    output * bg ~/.config/sway/gruvbox.png fill
-    # output * bg /usr/share/backgrounds/default.jxl fill
-    output * mode --custom 3440x1440@30Hz
-    output * scale 1
+    output DP-1 bg ~/.config/sway/gruvbox.png fill
+    output DP-1 mode 3440x1440@59.999Hz
+    output DP-1 scale 1
 
 #
 # Input:
@@ -67,6 +66,10 @@ set $mod Mod4
     bindsym $mod+Shift+Ctrl+e exec swaymsg exit
     # Reload the configuration file
     bindsym $mod+Shift+Ctrl+r reload
+
+#
+# Applications:
+#
     # Start a terminal
     bindsym $mod+Ctrl+t exec foot
     # Start the launcher
@@ -74,7 +77,9 @@ set $mod Mod4
     # Start a file manager
     bindsym $mod+Ctrl+e exec thunar
     # Start a web browser
-    bindsym $mod+Ctrl+w exec firefox
+    bindsym $mod+Ctrl+w exec flatpak run net.waterfox.waterfox
+    # Kill focused window
+    bindsym $mod+Ctrl+q kill
 
 #
 # Workspaces:
@@ -105,31 +110,40 @@ set $mod Mod4
 #
 # Windows:
 #
+    # Mouse
+    focus_follows_mouse no
     # Use stacking windows
     workspace_layout stacking
     # Center docked windows
-    gaps horizontal 540
+    smart_gaps inverse_outer
+    gaps horizontal 900
     gaps vertical 10
-    # Kill focused window
-    bindsym $mod+Shift+Escape kill
     # Switch the current container between different layout styles
     bindsym $mod+Shift+Space layout stacking
-    bindsym $mod+Shift+Return layout toggle split
-    # Split the current container either horizontally or vertically
-    bindsym $mod+Shift+w splith
-    bindsym $mod+Shift+e splitv
+    bindsym $mod+Shift+Return layout tabbed
     # Make the current container fullscreen
     bindsym $mod+Shift+f fullscreen
     # Toggle the current focus between tiling and floating mode
     bindsym $mod+Shift+d floating toggle
     # Move floating windows to sides
-    bindsym $mod+Shift+a resize set 520 1380; move absolute position 10 50; 
-    bindsym $mod+Shift+s resize set 520 1380; move absolute position 2910 50;
-    # Move tiled windows around container
+    bindsym $mod+Shift+a floating enable; resize set 880 1380; move absolute position 10 50; 
+    bindsym $mod+Shift+s floating enable; resize set 880 1380; move absolute position 2550 50;
+    # Move tiled windows around dock
     bindsym $mod+Shift+Left move left
     bindsym $mod+Shift+Down move down
     bindsym $mod+Shift+Up move up
     bindsym $mod+Shift+Right move right
+    # Resize windows
+    bindsym $mod+Shift+h resize shrink width 30px
+    bindsym $mod+Shift+j resize grow height 30px
+    bindsym $mod+Shift+k resize shrink height 30px
+    bindsym $mod+Shift+l resize grow width 30px
+    # Move windows
+    bindsym $mod+Shift+u move left 30px
+    bindsym $mod+Shift+i move up 30px
+    bindsym $mod+Shift+o move down 30px
+    bindsym $mod+Shift+p move right 30px
+
 
 #
 # Focus:
@@ -147,34 +161,15 @@ set $mod Mod4
 #
 # Scratchpad:
 #
-#    # Sway has a "scratchpad", which is a bag of holding for windows.
-#    # You can send windows there and get them back later.
-#
-#    # Move the currently focused window to the scratchpad
-#    bindsym $mod+Shift+minus move scratchpad
-#
-#    # Show the next scratchpad window or hide the focused scratchpad window.
-#    # If there are multiple scratchpad windows, this command cycles through them.
-#    bindsym $mod+minus scratchpad show
+    # Sway has a "scratchpad", which is a bag of holding for windows.
+    # You can send windows there and get them back later.
 
-#
-# Resizing:
-#
-#mode "resize" {
-#    # left will shrink the containers width
-#    # right will grow the containers width
-#    # up will shrink the containers height
-#    # down will grow the containers height
-#    bindsym Left resize shrink width 10px
-#    bindsym Down resize grow height 10px
-#    bindsym Up resize shrink height 10px
-#    bindsym Right resize grow width 10px
-#
-#    # Return to default mode
-#    bindsym Return mode "default"
-#    bindsym Escape mode "default"
-#}
-#bindsym $mod+z mode "resize"
+    # Move the currently focused window to the scratchpad
+    bindsym $mod+Shift+minus move scratchpad
+
+    # Show the next scratchpad window or hide the focused scratchpad window.
+    # If there are multiple scratchpad windows, this command cycles through them.
+    bindsym $mod+Shift+equal scratchpad show
 
 
 ### Idle configuration

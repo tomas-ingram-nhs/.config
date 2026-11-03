@@ -57,7 +57,7 @@
 	      "max-length": 50
     },
     "bluetooth": {
-     	 "format": "",
+         "format": "",
 	     "format-connected": "",
 	     "format-connected-battery": "",
 	     "tooltip-format": "{controller_alias} - {controller_address} - {num_connections} connected",
@@ -81,33 +81,15 @@
       "format-source-muted": "",
       "on-click" : "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
     },
-       
-    /*
-    "pulseaudio": {
-        "format": "{icon}",
-        "format-muted": "!",
-        "format-source": "",
-        "format-source-muted": "",
-        "format-icons": {
-            "headphone": "",
-            "hands-free": "",
-            "headset": "",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["", "", ""]
-        },
-        "on-click": "pavucontrol"
-    },
-    */
+     
     "custom/power": {
         "format" : "",
 		    "tooltip": false,
 		    "menu": "on-click",
 		    "menu-file": "$HOME/.config/waybar/power_menu.xml", // Menu file in resources folder
 	      "menu-actions": {
-			      "shutdown": "shutdown",
-			      "reboot": "reboot",
+			      "shutdown": "systemctl poweroff",
+			      "reboot": "systemctl reboot",
 			      "suspend": "systemctl suspend",
 			      "hibernate": "systemctl hibernate"
 		    }
