@@ -1,0 +1,425 @@
+ardour({
+	["type"] = "Session",
+	["name"] = "Nektar Impact LX25+ Midi Map",
+	["license"] = "MIT",
+	["author"] = "User",
+})
+
+function factory()
+	local shift_mod_down = false
+	local page_mod_down = false
+	local eng = Session:engine()
+	local src = ARDOUR.TransportRequestSource.TRS_UI
+	local rc = ARDOUR.config()
+	local cfg = Session:cfg()
+	local port = nil
+	local last_val = {}
+	local next_mode = {
+		[ARDOUR.RecordMode.RecLayered] = ARDOUR.RecordMode.RecNonLayered,
+		[ARDOUR.RecordMode.RecNonLayered] = ARDOUR.RecordMode.RecSoundOnSound,
+		[ARDOUR.RecordMode.RecSoundOnSound] = ARDOUR.RecordMode.RecLayered,
+	}
+
+	local function get_selected_stripable()
+		if not Session then
+			return nil
+		end
+		local sl = Session:selection().strips
+		if sl:empty() then
+			return nil
+		end
+		local rt = sl:front()
+		if rt:isnil() then
+			return nil
+		end
+		return rt
+	end
+
+	local gain_lut = { [0] = 0.0 }
+	for i = 1, 127 do
+		gain_lut[i] = ARDOUR.DSP.dB_to_coefficient(-60.0 + (i / 127.0) * 66.0)
+	end
+
+	local norm_lut = { [0] = 0.0 }
+	for i = 1, 127 do
+		norm_lut[i] = i / 127.0
+	end
+
+	local function do_abort()
+		if Session and Session:actively_recording() then
+			-- abort = true (discard active take), clear_state = false (keep tracks armed)
+			Session:request_stop(true, false, src)
+		end
+	end
+
+	local function do_arm()
+		if not Session then
+			return
+		end
+		if Session:record_status() == ARDOUR.Session.RecordState.Disabled then
+			Session:maybe_enable_record(false)
+		else
+			Session:disable_record(false, true)
+		end
+	end
+
+	local function do_rewind()
+		if Session and not Session:actively_recording() then
+			local step = Session:nominal_sample_rate() * 5
+			Session:request_locate(math.max(0, Session:transport_sample() - step), false, src, 0)
+		end
+	end
+
+	local function do_setl()
+		if not Session or Session:actively_recording() then
+			return
+		end
+		local loc = Session:locations():auto_loop_location()
+		if loc then
+			local pos = Temporal.timepos_t(Session:transport_sample())
+			if pos:samples() < loc:_end():samples() then
+				loc:set_start(pos, false, true)
+			end
+		end
+	end
+
+	local function do_setr()
+		if not Session or Session:actively_recording() then
+			return
+		end
+		local loc = Session:locations():auto_loop_location()
+		if loc then
+			local pos = Temporal.timepos_t(Session:transport_sample())
+			if pos:samples() > loc:start():samples() then
+				loc:set_end(pos, false, true)
+			end
+		end
+	end
+
+	local function do_loop()
+		if not Session then
+			return
+		end
+		Session:request_play_loop(not Session:get_play_loop(), false)
+	end
+
+	local function do_play()
+		if Session then
+			Session:request_roll(src)
+		end
+	end
+
+	local function do_stop()
+		if Session then
+			Session:request_stop(false, false, src)
+		end
+	end
+
+	local function do_fast_forward()
+		if Session and not Session:actively_recording() then
+			local step = Session:nominal_sample_rate() * 5
+			Session:request_locate(Session:transport_sample() + step, false, src, 0)
+		end
+	end
+
+	local function do_jump_to_start()
+		if Session and not Session:actively_recording() then
+			Session:goto_start(false)
+		end
+	end
+
+	local function do_cycle_record_mode()
+		if not Session then
+			return
+		end
+		local cur = cfg:get_record_mode()
+		cfg:set_record_mode(next_mode[cur] or ARDOUR.RecordMode.RecLayered)
+	end
+
+	local function do_toggle_metronome()
+		rc:set_clicking(not rc:get_clicking())
+	end
+
+	local function do_fader(val)
+		local rt = get_selected_stripable()
+		if not rt then
+			return
+		end
+		local gain = rt:gain_control()
+		if not gain:isnil() then
+			gain:set_value(gain_lut[val] or 0.0, PBD.GroupControlDisposition.UseGroup)
+		end
+	end
+
+	local function do_pan(val)
+		local rt = get_selected_stripable()
+		if not rt then
+			return
+		end
+		local pan = rt:pan_azimuth_control()
+		if not pan:isnil() then
+			local norm = (val == 64) and 0.5 or norm_lut[val]
+			local target = pan:lower() + norm * (pan:upper() - pan:lower())
+			pan:set_value(target, PBD.GroupControlDisposition.UseGroup)
+		end
+	end
+
+	local function do_arm_track()
+		local rt = get_selected_stripable()
+		if not rt then
+			return
+		end
+		local rec = rt:rec_enable_control()
+		if not rec:isnil() then
+			local next_val = (rec:get_value() > 0.5) and 0.0 or 1.0
+			rec:set_value(next_val, PBD.GroupControlDisposition.UseGroup)
+		end
+	end
+
+	local function do_mute_track()
+		local rt = get_selected_stripable()
+		if not rt then
+			return
+		end
+		local mute = rt:mute_control()
+		if not mute:isnil() then
+			local next_val = (mute:get_value() > 0.5) and 0.0 or 1.0
+			mute:set_value(next_val, PBD.GroupControlDisposition.UseGroup)
+		end
+	end
+
+	local function step_track(dir)
+		if not Session then
+			return
+		end
+
+		-- Collect visible, selectable tracks and busses
+		local strips = {}
+		local cur_idx = nil
+		local sel = Session:selection()
+		local cur_strip = sel.strips:empty() and nil or sel.strips:front()
+
+		for s in Session:get_stripables():iter() do
+			if not s:is_hidden() and not s:is_monitor() then
+				table.insert(strips, s)
+				if cur_strip and not cur_strip:isnil() and s:id() == cur_strip:id() then
+					cur_idx = #strips
+				end
+			end
+		end
+
+		if #strips == 0 then
+			return
+		end
+
+		local next_idx
+		if not cur_idx then
+			next_idx = 1
+		else
+			next_idx = ((cur_idx - 1 + dir) % #strips) + 1
+		end
+
+		-- Clear current strip selection and select the target stripable
+		sel:clear_stripables()
+		sel:select_stripable(strips[next_idx], true)
+	end
+
+	local function do_prev_track()
+		step_track(-1)
+	end
+
+	local function do_next_track()
+		step_track(1)
+	end
+
+	local function do_prev_marker()
+		if Session and not Session:actively_recording() then
+			-- true = go backwards, false = don't stop transport if rolling
+			Session:goto_prev_marker(false)
+		end
+	end
+
+	local function do_next_marker()
+		if Session and not Session:actively_recording() then
+			Session:goto_next_marker(false)
+		end
+	end
+
+	local global_button_map = {
+		[109] = do_prev_track, -- [< Track]
+		[110] = do_next_track, -- [Track >]
+		[111] = do_prev_marker, -- [< Patch]
+		[112] = do_next_marker, -- [Patch >]
+		[117] = do_arm_track, -- [Clips]
+		[118] = do_mute_track, -- [Scenes]
+	}
+
+	local transport_button_map = {
+		[102] = do_loop, -- [~]
+		[103] = do_rewind, -- [<<]
+		[104] = do_fast_forward, -- [>>]
+		[105] = do_stop, -- [#]
+		[106] = do_play, -- [>]
+		[107] = do_arm, -- [O]
+	}
+
+	local shift_transport_button_map = {
+		[102] = do_jump_to_start, -- [|<<]
+		[103] = do_setl, -- [Set L]
+		[104] = do_setr, -- [Set R]
+		[105] = do_abort, -- [Undo]
+		[106] = do_toggle_metronome, -- [Click]
+		[107] = do_cycle_record_mode, -- [Mode]
+	}
+
+	local fader_map = {
+		[20] = do_fader,
+		[46] = do_fader,
+	}
+
+	-- note: mixer and insert presets on midi 2, user defined presets on midi 1
+	-- todo: consider what functions these should have e.g.
+	local pot_map = {
+		[12] = do_pan,
+		[13] = do_pan,
+		[14] = do_pan,
+		[15] = do_pan,
+		[16] = do_pan,
+		[17] = do_pan,
+		[18] = do_pan,
+		[19] = do_pan,
+		[56] = do_pan,
+		[57] = do_pan,
+		[58] = do_pan,
+		[59] = do_pan,
+		[60] = do_pan,
+		[61] = do_pan,
+		[62] = do_pan,
+		[63] = do_pan,
+	}
+
+	local page_pot_map = {
+		[12] = do_pan,
+		[13] = do_pan,
+		[14] = do_pan,
+		[15] = do_pan,
+		[16] = do_pan,
+		[17] = do_pan,
+		[18] = do_pan,
+		[19] = do_pan,
+		[56] = do_pan,
+		[57] = do_pan,
+		[58] = do_pan,
+		[59] = do_pan,
+		[60] = do_pan,
+		[61] = do_pan,
+		[62] = do_pan,
+		[63] = do_pan,
+	}
+
+	local function resolve_and_connect_ports()
+		if not eng then
+			return
+		end
+
+		-- 1. Find Ardour's synchronous "MIDI Control In" port
+		local _, ports = eng:get_ports(ARDOUR.DataType.midi(), ARDOUR.PortList())
+		for p in ports[2]:iter() do
+			if p:receives_input() and p:name():lower():find("midi control in", 1, true) then
+				local mp = p:to_midiport()
+				if not mp:isnil() then
+					port = mp
+					break
+				end
+			end
+		end
+
+		-- 2. Find physical LX25+ Port 2 output via get_backend_ports and connect it
+		if port and not port:isnil() then
+			local _, bports = eng:get_backend_ports(
+				"",
+				ARDOUR.DataType.midi(),
+				ARDOUR.PortFlags.IsOutput | ARDOUR.PortFlags.IsPhysical,
+				C.StringVector()
+			)
+			for _, bp in pairs(bports[4]:table()) do
+				local pretty = eng:get_pretty_name_by_name(bp)
+				if
+					(bp:find("Impact LX25") or pretty:find("Impact LX25"))
+					and (bp:find("MIDI2") or pretty:find("MIDI2"))
+				then
+					eng:connect(bp, port:name())
+					print("[LX25+] Connected " .. bp .. " -> " .. port:name())
+				end
+			end
+		end
+	end
+
+	resolve_and_connect_ports()
+
+	if Editor then
+		print("There is an editor in the house")
+	else
+		print("There is not an editory in the house")
+	end
+
+	local function safe_call(label, fn, arg)
+		local ok, err
+		if arg ~= nil then
+			ok, err = pcall(fn, arg)
+		else
+			ok, err = pcall(fn)
+		end
+		if not ok then
+			print(string.format("[LX25+] ERROR in %s: %s", label, tostring(err)))
+		end
+	end
+
+	return function(n_samples)
+		-- 1. Ensure port is valid (no scanning needed since we own the port)
+		if not port or port:isnil() then
+			return
+		end
+
+		-- 2. Read MIDI buffer
+		local buf = port:get_midi_buffer(n_samples)
+		if buf:empty() then
+			return
+		end
+
+		-- 3. Dispatch buttons and knobs
+		for _, ev in pairs(buf:table()) do
+			if ev:size() >= 3 then
+				local d = ev:buffer():array()
+				local status, cc, val = d[1], d[2], d[3]
+
+				if status and cc and val and (status & 0xF0) == 0xB0 then
+					local prev = last_val[cc] or 0
+
+					-- modifiers toggle when pressed and released
+					if cc == 108 then
+						shift_mod_down = (val >= 64)
+					elseif cc == 119 then
+						page_mod_down = (val >= 64)
+					-- buttons trigger on press if previously released
+					elseif val >= 64 and prev < 64 and global_button_map[cc] ~= nil then
+						safe_call("global_button[" .. cc .. "]", global_button_map[cc])
+					elseif val >= 64 and prev < 64 and not shift_mod_down and transport_button_map[cc] ~= nil then
+						safe_call("transport_button[" .. cc .. "]", transport_button_map[cc])
+					elseif val >= 64 and prev < 64 and shift_mod_down and shift_transport_button_map[cc] ~= nil then
+						safe_call("shift_transport_button[" .. cc .. "]", shift_transport_button_map[cc])
+					-- continuous controls trigger when value changed
+					elseif val ~= prev and not page_mod_down and pot_map[cc] ~= nil then
+						safe_call("pot[" .. cc .. "]", pot_map[cc], val)
+					elseif val ~= prev and page_mod_down and page_pot_map[cc] ~= nil then
+						safe_call("page_pot[" .. cc .. "]", page_pot_map[cc], val)
+					elseif val ~= prev and fader_map[cc] ~= nil then
+						safe_call("fader[" .. cc .. "]", fader_map[cc], val)
+					end
+
+					last_val[cc] = val
+				end
+			end
+		end
+	end
+end

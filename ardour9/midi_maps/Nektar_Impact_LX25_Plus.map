@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ArdourMIDIBindings version="1.0.0" name="Nektar Impact LX25+ Custom" manufacturer="Nektar">
+
+  <!-- Transport + Shift Modifier (Channel 16 = BF, CC = ##, Pressed = 7F | Release = 00 ) -->
+  <Binding msg="BF 66 7F" action="LuaAction/script-3"/> <!-- CC 102 (0x66): Loop / Jump to Start -->
+  <Binding msg="BF 67 7F" action="LuaAction/script-4"/> <!-- CC 103 (0x67): Rewind / Set L -->
+  <Binding msg="BF 68 7F" action="LuaAction/script-5"/> <!-- CC 104 (0x68): Fast Forward / Set R -->
+  <Binding msg="BF 69 7F" action="LuaAction/script-6"/> <!-- CC 105 (0x69): Stop / Abort Take -->
+  <Binding msg="BF 6A 7F" action="LuaAction/script-7"/> <!-- CC 106 (0x6A): Play / Toggle Click -->
+  <Binding msg="BF 6B 7F" action="LuaAction/script-8"/> <!-- CC 107 (0x6B): Arm / Cycle Record Mode -->
+  <Binding msg="BF 6C 7F" action="LuaAction/script-9"/> <!-- CC 108 (0x6C): Shift Down -->
+  <Binding msg="BF 6C 00" action="LuaAction/script-10"/> <!-- CC 108 (0x6C): Shift Up -->
+
+  <!-- Global Track, Marker, and Strip Buttons (Channel 16) -->
+  <Binding msg="BF 6D 7F" action="Editor/select-prev-route"/> <!-- CC 109 (0x6D): [< Track] -->
+  <Binding msg="BF 6E 7F" action="Editor/select-next-route"/> <!-- CC 110 (0x6E): [Track >] -->
+  <Binding msg="BF 6D 7F" function="prev-bank"/>                <!-- CC 109 (0x6D): [< Track] -->
+  <Binding msg="BF 6E 7F" function="next-bank"/>                <!-- CC 110 (0x6E): [Track >] -->
+  <Binding msg="BF 6F 7F" action="Common/jump-backward-to-mark"/> <!-- CC 111 (0x6F): [< Patch] -->
+  <Binding msg="BF 70 7F" action="Common/jump-forward-to-mark"/>  <!-- CC 112 (0x70): [Patch >] -->
+  <Binding channel="16" ctl="117" uri="/route/recenable S1"/> <!-- CC 117 (0x75): [Clips] -->
+  <Binding channel="16" ctl="118" uri="/route/mute S1"/> <!-- CC 118 (0x76): [Scenes] -->
+  
+  <!-- Fader (Selected Track Gain on Channel 16) -->
+  <Binding channel="16" ctl="20" uri="/route/gain master"/>
+  <Binding channel="16" ctl="46" uri="/route/gain S1"/>
+
+</ArdourMIDIBindings>

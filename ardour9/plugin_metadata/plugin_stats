@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PluginStats>
+  <Plugin type="LV2" id="https://community.ardour.org/node/7596" lru="1798489725" use-count="12"/>
+  <Plugin type="LV2" id="http://drobilla.net/plugins/mda/JX10" lru="1798457035" use-count="1"/>
+  <Plugin type="LV2" id="http://drobilla.net/plugins/mda/EPiano" lru="1798457751" use-count="1"/>
+  <Plugin type="LV2" id="http://drobilla.net/plugins/mda/DX10" lru="1798457317" use-count="1"/>
+</PluginStats>
